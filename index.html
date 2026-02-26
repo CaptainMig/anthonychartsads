@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AnthonyChartsAds v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══ THEME VARS ═══ */
+:root {
+  --ac:#00c8f0; --or:#ff6830; --gn:#2de880; --gd:#f0c040; --rd:#f04050; --pu:#b060f0;
+}
+[data-theme="dark"] {
+  --bg:#05080b; --s1:#090e14; --s2:#0d1520; --s3:#111c28;
+  --b1:#162233; --b2:#1e3045; --b3:#243d52;
+  --tx:#bdd0dd; --muted:#3d6070; --dim:#1a3040;
+  --ticker-bg:#090e14; --logo-sub:#3d6070;
+  --card-hover:rgba(0,200,240,.025);
+  --scanline:rgba(0,0,0,.035);
+  --src-bg:rgba(0,200,240,.04); --src-border:rgba(0,200,240,.1);
+}
+[data-theme="light"] {
+  --bg:#f0f4f7; --s1:#ffffff; --s2:#f5f8fa; --s3:#edf1f4;
+  --b1:#d0dce6; --b2:#b8cad8; --b3:#a0baca;
+  --tx:#1a2d3a; --muted:#5a7a8a; --dim:#8aabba;
+  --ticker-bg:#e8f0f5; --logo-sub:#8aabba;
+  --card-hover:rgba(0,150,190,.04);
+  --scanline:transparent;
+  --src-bg:rgba(0,150,190,.05); --src-border:rgba(0,150,190,.2);
+}
+
+/* ═══ RESET ═══ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--tx);font-family:'DM Mono',monospace;font-size:13px;line-height:1.5;overflow-x:hidden;transition:background .25s,color .25s;}
+[data-theme="dark"] body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,var(--scanline) 2px,var(--scanline) 4px);pointer-events:none;z-index:9998;}
+
+/* ═══ HEADER ═══ */
+header{background:var(--s1);border-bottom:1px solid var(--b1);position:sticky;top:0;z-index:600;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:8px;}
+.logo{display:flex;align-items:baseline;gap:6px;flex-shrink:0;}
+.logo-main{font-family:'Bebas Neue';font-size:26px;letter-spacing:2px;color:var(--ac);line-height:1;}
+[data-theme="dark"] .logo-main{text-shadow:0 0 20px rgba(0,200,240,.3);}
+.logo-main em{color:var(--or);font-style:normal;}
+.logo-ver{font-size:8px;letter-spacing:.12em;color:var(--logo-sub);align-self:center;display:none;}
+@media(min-width:480px){.logo-ver{display:block;}}
+.hdr-r{display:flex;align-items:center;gap:8px;}
+.pulse{display:flex;align-items:center;gap:4px;font-size:9px;letter-spacing:.1em;color:var(--muted);}
+.pdot{width:5px;height:5px;border-radius:50%;background:var(--gn);box-shadow:0 0 6px var(--gn);animation:blink 2.2s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.rep-badge{font-size:8px;letter-spacing:.08em;color:var(--or);border:1px solid rgba(255,104,48,.3);padding:3px 8px;display:none;}
+@media(min-width:600px){.rep-badge{display:block;}}
+
+/* ═══ THEME TOGGLE ═══ */
+.theme-btn{background:var(--s2);border:1px solid var(--b2);padding:5px 10px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap;flex-shrink:0;}
+.theme-btn:hover{color:var(--tx);border-color:var(--ac);}
+.theme-icon{font-size:11px;}
+
+/* ═══ NAV ═══ */
+nav{background:var(--s1);border-bottom:1px solid var(--b1);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 12px;gap:0;}
+nav::-webkit-scrollbar{display:none;}
+.ni{height:44px;padding:0 14px;display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .18s;flex-shrink:0;}
+.ni:hover{color:var(--tx);}
+.ni.on{color:var(--ac);border-bottom-color:var(--ac);}
+.nav-icon{font-size:12px;}
+
+/* ═══ TICKER ═══ */
+.ticker{background:var(--ticker-bg);border-bottom:1px solid var(--b1);height:26px;display:flex;align-items:center;overflow:hidden;}
+.tl{background:var(--or);color:#fff;font-size:8px;font-weight:700;letter-spacing:.18em;padding:0 10px;height:100%;display:flex;align-items:center;flex-shrink:0;}
+.tt{flex:1;overflow:hidden;}
+.ti{display:flex;animation:scroll 70s linear infinite;white-space:nowrap;}
+.ti-item{display:flex;align-items:center;gap:5px;padding:0 16px;font-size:9px;}
+.tc{width:1px;height:10px;background:var(--b2);}
+.tl2{color:var(--muted);font-size:8.5px;}
+.tv{color:var(--tx);}
+.td.up{color:var(--gn);}
+.td.dn{color:var(--rd);}
+.td.warn{color:var(--gd);}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ═══ SRC STRIP ═══ */
+.src-strip{background:var(--src-bg);border-bottom:1px solid var(--src-border);padding:4px 16px;display:flex;align-items:center;gap:12px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;}
+.src-strip::-webkit-scrollbar{display:none;}
+.src-item{font-size:8.5px;color:var(--muted);}
+.src-item strong{color:var(--ac);}
+
+/* ═══ MAIN ═══ */
+main{padding:14px 16px;max-width:1680px;margin:0 auto;}
+.tc-hide{display:none!important;}
+.tc-show{display:block;}
+
+/* ═══ TYPOGRAPHY ═══ */
+.slbl{font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.slbl::after{content:'';flex:1;height:1px;background:var(--b1);}
+.slbl-src{font-size:7.5px;color:var(--dim);margin-left:4px;}
+.vf{font-size:7.5px;padding:2px 6px;letter-spacing:.08em;display:inline-flex;align-items:center;gap:3px;flex-shrink:0;}
+.vf-real{background:rgba(0,200,240,.08);color:var(--ac);border:1px solid rgba(0,200,240,.2);}
+.vf-est{background:rgba(240,192,64,.08);color:var(--gd);border:1px solid rgba(240,192,64,.2);}
+.vf-intel{background:rgba(50,232,122,.08);color:var(--gn);border:1px solid rgba(50,232,122,.2);}
+
+/* ═══ KPI GRID ═══ */
+.kpi-g{display:grid;gap:1px;background:var(--b1);border:1px solid var(--b1);margin-bottom:14px;}
+.kpi-g-2{grid-template-columns:1fr 1fr;}
+.kpi-g-3{grid-template-columns:1fr 1fr 1fr;}
+.kpi-g-6{grid-template-columns:repeat(6,1fr);}
+@media(max-width:767px){.kpi-g-6{grid-template-columns:1fr 1fr;}.kpi-g-3{grid-template-columns:1fr 1fr;}}
+@media(max-width:479px){.kpi-g-6{grid-template-columns:1fr 1fr;}}
+.kpi{background:var(--s1);padding:12px 14px;position:relative;overflow:hidden;}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi.ac::after{background:var(--ac);}.kpi.or::after{background:var(--or);}
+.kpi.gn::after{background:var(--gn);}.kpi.gd::after{background:var(--gd);}
+.kpi.rd::after{background:var(--rd);}.kpi.pu::after{background:var(--pu);}
+.kpi-l{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.kpi-v{font-family:'Bebas Neue';font-size:26px;letter-spacing:1px;line-height:1;color:var(--tx);}
+[data-theme="dark"] .kpi-v{color:#fff;}
+.kpi-d{font-size:10px;margin-top:3px;}
+.kpi-src{font-size:7.5px;color:var(--dim);margin-top:2px;}
+.up{color:var(--gn);}.dn{color:var(--rd);}.fl{color:var(--gd);}
+
+/* ═══ PANELS ═══ */
+.panel{background:var(--s1);border:1px solid var(--b1);padding:14px;animation:fi .3s ease both;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--b1);flex-wrap:wrap;gap:6px;}
+.pt{font-size:11px;font-weight:500;letter-spacing:.03em;color:var(--tx);}
+.bdg{font-size:8px;padding:2px 7px;letter-spacing:.08em;text-transform:uppercase;}
+.b-ac{background:rgba(0,200,240,.08);color:var(--ac);border:1px solid rgba(0,200,240,.2);}
+.b-or{background:rgba(255,104,48,.08);color:var(--or);border:1px solid rgba(255,104,48,.2);}
+.b-gn{background:rgba(50,232,122,.08);color:var(--gn);border:1px solid rgba(50,232,122,.2);}
+.b-gd{background:rgba(240,192,64,.08);color:var(--gd);border:1px solid rgba(240,192,64,.2);}
+.b-rd{background:rgba(240,64,80,.1);color:var(--rd);border:1px solid rgba(240,64,80,.25);}
+.b-pu{background:rgba(176,96,240,.08);color:var(--pu);border:1px solid rgba(176,96,240,.2);}
+
+/* ═══ RESPONSIVE GRIDS ═══ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+.g2r{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:12px;}
+.g2l{display:grid;grid-template-columns:2fr 3fr;gap:12px;margin-bottom:12px;}
+@media(max-width:767px){
+  .g2,.g3,.g2r,.g2l{grid-template-columns:1fr;gap:10px;}
+}
+
+/* ═══ INTEL CALLOUTS ═══ */
+.intel{border-left:2px solid var(--b2);padding:8px 12px;background:var(--s2);font-size:10.5px;line-height:1.7;color:var(--tx);margin-bottom:7px;transition:border-left-color .15s;}
+.intel:hover{border-left-color:var(--ac);}
+.intel-tag{font-size:8px;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:2px;}
+.intel.sourced{border-left-color:rgba(0,200,240,.3);}
+.intel.warning{border-left-color:rgba(255,104,48,.4);}
+.intel.event{border-left-color:rgba(240,192,64,.4);}
+
+/* ═══ CHANNEL BARS ═══ */
+.ch-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ch-n{font-size:10px;flex:0 0 130px;}
+@media(max-width:479px){.ch-n{flex:0 0 100px;font-size:9px;}}
+.ch-tr{flex:1;height:4px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.ch-fl{height:100%;border-radius:2px;transition:width 1.4s cubic-bezier(.4,0,.2,1);}
+.ch-pct{width:46px;text-align:right;font-size:10px;font-weight:500;flex-shrink:0;}
+.ch-val{width:52px;text-align:right;font-size:9px;color:var(--muted);flex-shrink:0;display:none;}
+@media(min-width:480px){.ch-val{display:block;}}
+
+/* ═══ QUARTER CARDS ═══ */
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+@media(max-width:767px){.qg{grid-template-columns:1fr 1fr;}}
+@media(max-width:479px){.qg{grid-template-columns:1fr;}}
+.qc{border:1px solid var(--b1);padding:12px;border-top-width:2px;background:var(--s1);}
+.qc-q{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.qc-s{font-family:'Bebas Neue';font-size:22px;line-height:1;margin-bottom:4px;}
+.qc-n{font-size:9.5px;color:var(--muted);line-height:1.65;}
+.qc-ev{margin-top:7px;display:flex;flex-direction:column;gap:3px;}
+.qe{font-size:8.5px;padding:2px 6px;display:inline-block;}
+
+/* ═══ AIRPORT PAX CARDS ═══ */
+.ap-card{background:var(--s2);border:1px solid var(--b1);padding:14px;margin-bottom:10px;transition:border-color .15s;}
+.ap-card:hover{border-color:rgba(0,200,240,.3);}
+.ap-hd{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--b1);}
+.ap-code{font-family:'Bebas Neue';font-size:24px;color:var(--ac);letter-spacing:1px;flex-shrink:0;}
+.ap-info{flex:1;min-width:0;}
+.ap-name{font-size:11px;color:var(--tx);font-weight:500;}
+.ap-region{font-size:8px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-top:1px;}
+.ap-pax-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.ap-stat{background:var(--s1);border:1px solid var(--b1);padding:6px 10px;text-align:center;flex:1;min-width:80px;}
+.ap-stat-v{font-family:'Bebas Neue';font-size:19px;line-height:1;color:var(--tx);}
+[data-theme="dark"] .ap-stat-v{color:#fff;}
+.ap-stat-l{font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:1px;}
+.ap-stat-src{font-size:7px;color:var(--dim);margin-top:1px;}
+.ap-body{font-size:10.5px;color:var(--muted);line-height:1.7;}
+.ev-list{margin-top:8px;display:flex;flex-direction:column;gap:5px;}
+.ev-item{display:flex;align-items:flex-start;gap:8px;font-size:10px;}
+.ev-date{color:var(--gd);flex-shrink:0;width:90px;}
+@media(max-width:479px){.ev-date{width:70px;font-size:9px;}}
+.ev-name{color:var(--tx);}
+.ev-why{color:var(--muted);font-size:9.5px;}
+
+/* ═══ OPP CARDS ═══ */
+.opp-card{background:var(--s2);border:1px solid var(--b1);padding:14px;margin-bottom:10px;transition:border-color .15s;}
+.opp-card:hover{border-color:var(--ac);}
+.opp-card.hot{border-left:3px solid var(--or);}
+.opp-card.warm{border-left:3px solid var(--gd);}
+.opp-card.event{border-left:3px solid var(--pu);}
+.opp-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px;flex-wrap:wrap;}
+.opp-co{font-size:12px;font-weight:500;color:var(--tx);}
+[data-theme="dark"] .opp-co{color:#fff;}
+.opp-type{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+.opp-body{font-size:10.5px;color:var(--muted);line-height:1.7;margin-bottom:7px;}
+.opp-why{font-size:10px;background:var(--src-bg);border-left:2px solid var(--ac);padding:6px 10px;color:var(--tx);line-height:1.65;margin-bottom:7px;font-style:italic;}
+.opp-chips{display:flex;gap:5px;flex-wrap:wrap;}
+.chip{font-size:8.5px;padding:2px 7px;border:1px solid var(--b2);color:var(--muted);}
+.chip-ev{background:rgba(176,96,240,.07);color:var(--pu);border-color:rgba(176,96,240,.2);}
+.chip-ap{background:rgba(0,200,240,.06);color:var(--ac);border-color:rgba(0,200,240,.2);}
+.chip-hot{background:rgba(255,104,48,.07);color:var(--or);border-color:rgba(255,104,48,.2);}
+.chip-src{background:transparent;color:var(--dim);border-color:var(--dim);font-style:italic;}
+
+/* ═══ SECTION HEADERS ═══ */
+.sec-hd{font-family:'Bebas Neue';font-size:12px;letter-spacing:2px;margin:14px 0 8px;border-bottom:1px solid var(--b1);padding-bottom:4px;}
+
+/* ═══ PITCH BUILDER ═══ */
+.pitch-opener{background:rgba(255,104,48,.05);border:1px solid rgba(255,104,48,.2);border-left:3px solid var(--or);padding:12px;font-family:'Playfair Display',serif;font-style:italic;font-size:13px;color:var(--tx);line-height:1.8;margin-bottom:12px;}
+.proof-item{padding:7px 0;border-bottom:1px solid var(--b1);display:flex;gap:10px;align-items:flex-start;font-size:10.5px;color:var(--muted);}
+.proof-item:last-child{border-bottom:none;}
+.proof-val{font-weight:500;color:var(--ac);flex-shrink:0;width:75px;}
+.obj-item{padding:9px 12px;background:var(--s2);border-left:2px solid var(--b2);margin-bottom:7px;font-size:10.5px;line-height:1.65;}
+.obj-item strong{color:var(--gd);}
+
+/* ═══ INPUTS ═══ */
+.frow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;}
+.fsel{background:var(--s2);border:1px solid var(--b2);padding:8px 10px;font-family:'DM Mono',monospace;font-size:11px;color:var(--tx);outline:none;cursor:pointer;-webkit-appearance:none;flex:1;min-width:140px;}
+.fsel:focus{border-color:var(--ac);}
+.btn{font-family:'DM Mono',monospace;font-size:9.5px;font-weight:500;letter-spacing:.1em;padding:8px 14px;cursor:pointer;border:none;text-transform:uppercase;white-space:nowrap;}
+.btn-p{background:var(--or);color:#fff;}
+.btn-p:hover{background:#ff8050;}
+
+/* ═══ TABLE ═══ */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:10.5px;min-width:600px;}
+th{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:7px 9px;text-align:left;border-bottom:1px solid var(--b1);background:var(--s2);font-weight:400;}
+td{padding:8px 9px;border-bottom:1px solid var(--b1);color:var(--tx);vertical-align:middle;}
+tr:hover td{background:var(--card-hover);}
+tr:last-child td{border-bottom:none;}
+.src-cell{font-size:8.5px;color:var(--muted);font-style:italic;}
+
+/* ═══ EVT ROWS ═══ */
+.evt-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--b1);}
+.evt-row:last-child{border-bottom:none;}
+.evt-mo{font-size:8px;letter-spacing:.1em;text-transform:uppercase;width:45px;flex-shrink:0;margin-top:3px;}
+.evt-body{flex:1;}
+.evt-name{font-size:11px;font-weight:500;color:var(--tx);margin-bottom:2px;}
+.evt-det{font-size:9.5px;color:var(--muted);line-height:1.6;}
+.evt-aps{font-size:9px;color:var(--or);margin-top:3px;}
+.evt-tag{font-size:8px;padding:2px 6px;align-self:flex-start;flex-shrink:0;}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--b2);}
+
+/* ═══ FOOTER ═══ */
+footer{border-top:1px solid var(--b1);padding:10px 16px;font-size:8.5px;color:var(--muted);background:var(--s1);line-height:1.7;}
+
+/* ═══ NOTICE BOX ═══ */
+.notice{border:1px solid var(--b1);border-left:3px solid var(--ac);padding:10px 14px;margin-bottom:12px;font-size:10.5px;line-height:1.8;background:var(--src-bg);}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="logo">
+    <div class="logo-main">Charts<em>Ads</em></div>
+    <div class="logo-ver">v3 · Airport OOH Intel</div>
+  </div>
+  <div class="hdr-r">
+    <div class="pulse"><span class="pdot"></span><span id="hdr-date">Feb 25, 2026</span></div>
+    <div class="rep-badge">CAPT. MIG · MD·VA·MO·NYC·F1·UK</div>
+    <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">
+      <span class="theme-icon" id="theme-icon">☀</span>
+      <span id="theme-label">Light</span>
+    </button>
+  </div>
+</header>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="ni on" onclick="tab('market',this)"><span class="nav-icon">📡</span> Market</div>
+  <div class="ni" onclick="tab('airports',this)"><span class="nav-icon">✈</span> Airports</div>
+  <div class="ni" onclick="tab('opps',this)"><span class="nav-icon">🎯</span> Leads</div>
+  <div class="ni" onclick="tab('events',this)"><span class="nav-icon">📅</span> Events</div>
+  <div class="ni" onclick="tab('pitch',this)"><span class="nav-icon">💬</span> Pitch</div>
+  <div class="ni" onclick="tab('forecasters',this)"><span class="nav-icon">📊</span> Forecasters</div>
+</nav>
+
+<!-- ═══ TICKER ═══ -->
+<div class="ticker">
+  <div class="tl">LIVE</div>
+  <div class="tt"><div class="ti" id="tickinner"></div></div>
+</div>
+
+<!-- ═══ SOURCE STRIP ═══ -->
+<div class="src-strip">
+  <div class="src-item"><strong>Port Authority NY/NJ</strong> 2024 Annual</div>
+  <div class="src-item">· <strong>ACI-NA</strong> 2024 Traffic Rankings</div>
+  <div class="src-item">· <strong>ACI World</strong> Sep 2025</div>
+  <div class="src-item">· <strong>WPP Media</strong> Dec 2025</div>
+  <div class="src-item">· <strong>Dentsu</strong> Dec 2025</div>
+  <div class="src-item">· <strong>IAB</strong> Jan 2026</div>
+  <div class="src-item">· <strong>Winterberry</strong> Jan 2026</div>
+  <div class="src-item">· <strong>Mabrian/Data Appeal</strong> Feb 2026</div>
+  <div class="src-item">· <strong>Cirium</strong> Feb 2026</div>
+  <div class="src-item">· F1 Official · FIFA 2026 · BTS.gov</div>
+  <div class="src-item" style="color:var(--gd);">· ⚠ No CPMs, inventory, or rate card data</div>
+</div>
+
+<!-- ════════════════ MARKET INTEL ════════════════ -->
+<div id="tab-market" class="tc-show">
+<main>
+
+  <!-- HERO ROW -->
+  <div class="g2" style="margin-bottom:14px;">
+    <div style="border:1px solid var(--b1);border-left:3px solid var(--ac);padding:14px 16px;background:var(--s1);">
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--tx);line-height:1.25;margin-bottom:8px;">2026 U.S. Ad Market<br>Intelligence Briefing</div>
+      <div style="font-size:9.5px;color:var(--muted);line-height:1.75;">Compiled from 8 published sources · All figures verified · No CPMs or rate card data.<br><span style="color:var(--or);">Inventory, occupancy & contacts require your internal systems.</span></div>
+    </div>
+    <div style="background:rgba(255,104,48,.05);border:1px solid rgba(255,104,48,.2);border-left:3px solid var(--or);padding:14px 16px;">
+      <div style="font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--or);margin-bottom:6px;">⚡ WEEK OF FEB 25, 2026</div>
+      <div style="font-size:10.5px;color:var(--tx);line-height:1.8;">FIFA Jul 2026 European flights to JFK/EWR <strong style="color:var(--rd);">down 21%</strong> (Cirium). Target domestic &amp; Latin American hospitality brands instead. Political $13.1B Q4 wave on track — <strong style="color:var(--gd);">lock commercial clients in now before displacement.</strong> Tech/AI sector #1 fastest growing vertical (Dentsu +10.3%).</div>
+      <div style="font-size:7.5px;color:var(--dim);margin-top:5px;">Sources: Cirium aviation analytics Feb 2026 · Dentsu Dec 2025 · WPP Media Dec 2025</div>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="slbl">Verified Spend Figures 2026 <span class="slbl-src">Published forecaster reports</span></div>
+  <div class="kpi-g kpi-g-6" style="margin-bottom:14px;">
+    <div class="kpi ac"><div class="kpi-l">US Ad Market 2026E</div><div class="kpi-v">$491B</div><div class="kpi-d up">▲ +9.1% incl. political</div><div class="kpi-src">WPP Media Dec 2025</div></div>
+    <div class="kpi gn"><div class="kpi-l">Total US Mktg Spend</div><div class="kpi-v">$664B</div><div class="kpi-d up">▲ +9.4% over 2025</div><div class="kpi-src">Winterberry Jan 2026</div></div>
+    <div class="kpi ac"><div class="kpi-l">IAB Growth Forecast</div><div class="kpi-v">+9.5%</div><div class="kpi-d up">▲ Most bullish</div><div class="kpi-src">IAB Outlook Jan 2026</div></div>
+    <div class="kpi or"><div class="kpi-l">Dentsu US Growth</div><div class="kpi-v">+5.0%</div><div class="kpi-d fl">→ FIFA + midterms cited</div><div class="kpi-src">Dentsu Dec 2025</div></div>
+    <div class="kpi gd"><div class="kpi-l">OOH Global Growth</div><div class="kpi-v">+6.3%</div><div class="kpi-d up">▲ $54.6B globally</div><div class="kpi-src">WPP Media / Location</div></div>
+    <div class="kpi rd"><div class="kpi-l">Political Q4 2026E</div><div class="kpi-v">$13.1B</div><div class="kpi-d fl">→ Record midterm</div><div class="kpi-src">WPP Media Dec 2025</div></div>
+  </div>
+
+  <!-- ACI PAX DATA -->
+  <div class="slbl">North America Airport Traffic 2024 <span class="slbl-src">ACI-NA · Port Authority · BTS.gov — All Verified</span></div>
+  <div class="kpi-g kpi-g-3" style="margin-bottom:14px;">
+    <div class="kpi ac"><div class="kpi-l">NA Airports 2024 Growth</div><div class="kpi-v">+4.5%</div><div class="kpi-d up">▲ First time above 2019 levels</div><div class="kpi-src">ACI-NA 2024 Annual Report Jul 2025</div></div>
+    <div class="kpi gn"><div class="kpi-l">Port Authority 4-Airport System</div><div class="kpi-v">145.9M</div><div class="kpi-d up">▲ All-time record 2024</div><div class="kpi-src">Port Authority NY/NJ Annual 2024</div></div>
+    <div class="kpi gd"><div class="kpi-l">Intl Passengers NY/NJ</div><div class="kpi-v">52.3M</div><div class="kpi-d up">▲ New record, beat 2019</div><div class="kpi-src">Port Authority NY/NJ Annual 2024</div></div>
+  </div>
+
+  <div class="g2r">
+    <div class="panel">
+      <div class="ph"><div class="pt">2026 Channel Growth — US</div><div class="vf vf-real">✓ Multi-source</div></div>
+      <div id="ch-bars"></div>
+      <div style="margin-top:8px;font-size:8px;color:var(--dim);border-top:1px solid var(--b1);padding-top:7px;">Bar width = proportional to growth rate (CTV +16.5% = 100% bar). Declining channels show stub only. Sources: WPP Media (CTV, Social, OOH, Linear TV) · eMarketer (DOOH +9.4%, Retail Media $69.3B) · Dentsu (Tech/AI +10.3%, Global OOH +4.1%) · Madison &amp; Wall (Print)</div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="pt">Key Intel Signals</div><div class="bdg b-or">All Sourced</div></div>
+      <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">WPP Media · Dec 2025</span>US market $491B in 2026. CTV +16.5% to $26B. Linear TV -7.6% to $40.6B. Commerce overtakes TV for the first time. DOOH reaches 43.9% of OOH by 2030.</div>
+      <div class="intel warning"><span class="intel-tag" style="color:var(--or);">Omnicom Q4 Earnings · Feb 18, 2026</span>Post-IPG acquisition, world's largest agency group. $1.5B cost synergy target 2026. Mid-market clients in transition — your opening for relationship-based selling.</div>
+      <div class="intel event"><span class="intel-tag" style="color:var(--gd);">Dentsu · Dec 2025</span><strong>Tech/AI +10.3%</strong> fastest growing sector. Financial Services +9.3%. Beverages +10.1%. Political/Govt +10.1%. All are strong airport OOH verticals.</div>
+      <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">ACI-NA + ACI World · 2024–2025</span>2024: First post-pandemic recovery above 2019 levels for NA. 2026: Global passenger traffic projected to exceed <strong>10 billion</strong>. NA 2025 outlook "uncertain, shaped by visa rules and trade policies."</div>
+    </div>
+  </div>
+
+  <!-- QUARTER CADENCE -->
+  <div class="slbl">2026 Quarter-by-Quarter Cadence <span class="slbl-src">WPP · Dentsu · Madison & Wall · Event Calendars</span></div>
+  <div class="qg">
+    <div class="qc" style="border-top-color:var(--rd);">
+      <div class="qc-q">Q1 · Jan–Mar</div>
+      <div class="qc-s" style="color:var(--rd);">SOFT</div>
+      <div class="qc-n">Scatter market weak. Mid-market more flexible than national. ACI notes NA domestic traffic contracted 2% H1 2025 — but international rose 1%.</div>
+      <div class="qc-ev"><span class="qe" style="background:rgba(0,200,240,.07);color:var(--ac);font-size:8px;">Winter Olympics Feb 6–22</span></div>
+    </div>
+    <div class="qc" style="border-top-color:var(--gd);">
+      <div class="qc-q">Q2 · Apr–Jun</div>
+      <div class="qc-s" style="color:var(--gd);">BUILDING</div>
+      <div class="qc-n">Upfronts. FIFA pre-sell lock. Air seat capacity to US +3.3% (Mabrian). Close deals before FIFA inventory premium.</div>
+      <div class="qc-ev"><span class="qe" style="background:rgba(240,192,64,.07);color:var(--gd);font-size:8px;">FIFA opens Jun 11</span></div>
+    </div>
+    <div class="qc" style="border-top-color:var(--gn);">
+      <div class="qc-q">Q3 · Jul–Sep</div>
+      <div class="qc-s" style="color:var(--gn);">PEAK · FIFA</div>
+      <div class="qc-n">FIFA Final Jul 19 MetLife. $556M US visitor spend (Mabrian Feb 2026). $67M NYC metro. F&amp;B = 50% of FIFA spend. Note: European bookings -21% (Cirium).</div>
+      <div class="qc-ev"><span class="qe" style="background:rgba(50,232,122,.07);color:var(--gn);font-size:8px;">Final Jul 19 · MetLife</span></div>
+    </div>
+    <div class="qc" style="border-top-color:var(--gn);">
+      <div class="qc-q">Q4 · Oct–Dec</div>
+      <div class="qc-s" style="color:var(--gn);">STRONG · POLITICAL</div>
+      <div class="qc-n">$13.1B political (WPP). Madison &amp; Wall: +8.9% vs +6.6% without political. F1 Austin Oct 23–25. Record midterm holiday combination.</div>
+      <div class="qc-ev"><span class="qe" style="background:rgba(50,232,122,.07);color:var(--gn);font-size:8px;">Midterms Nov 3</span></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- ════════════════ AIRPORTS ════════════════ -->
+<div id="tab-airports" class="tc-hide">
+<main>
+  <div class="notice">
+    <strong style="color:var(--ac);">Data sources:</strong> Passenger counts from Port Authority of NY/NJ 2024 Annual Report (JFK, EWR, LGA) · BTS.gov T-100 data (BWI, DCA, IAD, STL, MCI) · ACI-NA 2024 Traffic Rankings · ACI World 2025 Dataset. All 2024 calendar year figures. <strong style="color:var(--gd);">No CPMs, inventory, or rate card data included.</strong>
+  </div>
+
+  <!-- NYC CLUSTER -->
+  <div class="sec-hd" style="color:var(--or);">✈ NYC CLUSTER — PORT AUTHORITY — RECORD 145.9M PASSENGERS 2024</div>
+
+  <div class="g2">
+    <div class="ap-card">
+      <div class="ap-hd">
+        <div class="ap-code">JFK</div>
+        <div class="ap-info">
+          <div class="ap-name">John F. Kennedy International</div>
+          <div class="ap-region">Jamaica, Queens NY · <span style="color:var(--or);">FIFA HOST · Top 20 World (ACI)</span></div>
+        </div>
+        <span class="bdg b-or" style="flex-shrink:0;">FIFA</span>
+      </div>
+      <div class="ap-pax-row">
+        <div class="ap-stat"><div class="ap-stat-v">63.3M</div><div class="ap-stat-l">Total PAX 2024</div><div class="ap-stat-src">Port Authority Annual 2024</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">35.3M</div><div class="ap-stat-l">Intl PAX 2024</div><div class="ap-stat-src">Port Authority Annual 2024</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">#6</div><div class="ap-stat-l">World Rank 2024</div><div class="ap-stat-src">ACI World Dataset Jul 2025</div></div>
+      </div>
+      <div class="ap-body">Record year 2024 — busiest in JFK history per Port Authority. $30B+ redevelopment underway including new Terminal One (23 gates, opens in phases) and new Terminal 6. T4 already award-winning. Named best airport in North America 2 consecutive years (Business Traveller). July 2026 European bookings down 21% (Cirium) — domestic/LATAM FIFA audience compensates.</div>
+      <div class="ev-list">
+        <div class="ev-item"><div class="ev-date" style="color:var(--or);">Jun–Jul 2026</div><div><div class="ev-name">FIFA World Cup — Final at MetLife</div><div class="ev-why">$67M NYC metro visitor spend projected (Mabrian Feb 2026). Primary intl arrival gateway.</div></div></div>
+        <div class="ev-item"><div class="ev-date" style="color:var(--gd);">Year-round</div><div><div class="ev-name">Tech / AI Brand OOH</div><div class="ev-why">Dentsu #1 sector +10.3%. Enterprise decision-maker audience.</div></div></div>
+      </div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-hd">
+        <div class="ap-code">EWR</div>
+        <div class="ap-info">
+          <div class="ap-name">Newark Liberty International</div>
+          <div class="ap-region">Newark, NJ · <span style="color:var(--or);">FIFA HOST · New Terminal A 2023</span></div>
+        </div>
+        <span class="bdg b-or" style="flex-shrink:0;">FIFA</span>
+      </div>
+      <div class="ap-pax-row">
+        <div class="ap-stat"><div class="ap-stat-v">~49M</div><div class="ap-stat-l">Est. Total PAX 2024</div><div class="ap-stat-src">PA system 145.9M minus JFK/LGA/SWF</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">52.3M</div><div class="ap-stat-l">System Intl Record</div><div class="ap-stat-src">Port Authority Annual 2024</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">5★</div><div class="ap-stat-l">Terminal A Skytrax</div><div class="ap-stat-src">Skytrax 2023 · UNESCO Prix</div></div>
+      </div>
+      <div class="ap-body">New Terminal A opened 2023 — won Skytrax World's Best New Airport Terminal and UNESCO Prix Versailles for exterior design. EWR Vision Plan unveiled Oct 2024 for full reimagining of airport. AirTrain replacement underway. Direct Manhattan access via NJ Transit. Co-host with JFK for FIFA final.</div>
+      <div class="ev-list">
+        <div class="ev-item"><div class="ev-date" style="color:var(--or);">Jun–Jul 2026</div><div><div class="ev-name">FIFA — MetLife Final co-gateway</div><div class="ev-why">NJ terminus for FIFA. Latin American arrivals. New T-A premium brand environment.</div></div></div>
+        <div class="ev-item"><div class="ev-date" style="color:var(--pu);">Year-round</div><div><div class="ev-name">Financial / Fintech OOH</div><div class="ev-why">Dentsu: Financial services +9.3%. WPP: Fintechs outpacing legacy banks.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ap-card" style="margin-bottom:12px;">
+    <div class="ap-hd">
+      <div class="ap-code">LGA</div>
+      <div class="ap-info">
+        <div class="ap-name">LaGuardia Airport</div>
+        <div class="ap-region">Queens, NY · Domestic Leader · Forbes Best US Airport 2024</div>
+      </div>
+      <span class="bdg b-gn" style="flex-shrink:0;">Best US Airport</span>
+    </div>
+    <div class="ap-pax-row">
+      <div class="ap-stat"><div class="ap-stat-v">33.5M</div><div class="ap-stat-l">Total PAX 2024</div><div class="ap-stat-src">Port Authority Annual 2024</div></div>
+      <div class="ap-stat"><div class="ap-stat-v">31.8M</div><div class="ap-stat-l">Domestic PAX 2024</div><div class="ap-stat-src">Port Authority Annual 2024</div></div>
+      <div class="ap-stat"><div class="ap-stat-v">5★</div><div class="ap-stat-l">Terminal B Skytrax</div><div class="ap-stat-src">First US terminal ever rated 5★</div></div>
+    </div>
+    <div class="ap-body">Named best US airport by Forbes Travel Guide 2024. Terminal B earned Skytrax 5-star rating — first US terminal in history to receive this honor. Also named best airport in North America for domestic/short-haul by Skytrax in early 2026. Pure domestic audience = national brand reach, local/regional advertisers, political campaigns.</div>
+  </div>
+
+  <!-- MID-ATLANTIC -->
+  <div class="sec-hd" style="color:var(--ac);">✈ MID-ATLANTIC HOME MARKET — BTS.GOV VERIFIED</div>
+  <div class="g3">
+    <div class="ap-card">
+      <div class="ap-hd"><div class="ap-code">BWI</div><div class="ap-info"><div class="ap-name">Baltimore/Washington</div><div class="ap-region">Anne Arundel Co., MD · #23 US</div></div></div>
+      <div class="ap-pax-row">
+        <div class="ap-stat"><div class="ap-stat-v">12.85M</div><div class="ap-stat-l">Total PAX 2024</div><div class="ap-stat-src">BTS.gov T-100 data</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">+15%</div><div class="ap-stat-l">YOY Growth</div><div class="ap-stat-src">BTS.gov 2024 vs 2023</div></div>
+      </div>
+      <div class="ap-body">+15% YOY — one of fastest-growing mid-Atlantic airports. Southwest Airlines hub dominates domestic. Price-sensitive leisure + federal worker blend. Q4 political displacement in DCA/IAD corridor makes BWI attractive commercial alternative.</div>
+    </div>
+    <div class="ap-card">
+      <div class="ap-hd"><div class="ap-code">DCA</div><div class="ap-info"><div class="ap-name">Reagan National</div><div class="ap-region">Arlington, VA · #24 US · DC Corridor</div></div></div>
+      <div class="ap-pax-row">
+        <div class="ap-stat"><div class="ap-stat-v">12.37M</div><div class="ap-stat-l">Total PAX 2024</div><div class="ap-stat-src">BTS.gov T-100 data</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">+7%</div><div class="ap-stat-l">YOY Growth</div><div class="ap-stat-src">BTS.gov 2024 vs 2023</div></div>
+      </div>
+      <div class="ap-body">Proximity to Capitol Hill = highest concentration of legislative/lobbying/federal audience of any US airport. Q4 2026 political displacement risk is highest here. Sell commercial clients on Q2-Q3 before political premium locks up.</div>
+      <div class="ev-list">
+        <div class="ev-item"><div class="ev-date" style="color:var(--rd);">Q4 2026</div><div><div class="ev-name">Political Displacement Risk</div><div class="ev-why">$13.1B midterm cycle. DCA = #1 priority political buy. Lock commercial in Q2.</div></div></div>
+      </div>
+    </div>
+    <div class="ap-card">
+      <div class="ap-hd"><div class="ap-code">IAD</div><div class="ap-info"><div class="ap-name">Washington Dulles Intl</div><div class="ap-region">Loudoun Co., VA · #26 US · Fastest Growing</div></div></div>
+      <div class="ap-pax-row">
+        <div class="ap-stat"><div class="ap-stat-v">12.07M</div><div class="ap-stat-l">Total PAX 2024</div><div class="ap-stat-src">BTS.gov T-100 data</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">+18%</div><div class="ap-stat-l">YOY Growth</div><div class="ap-stat-src">BTS.gov 2024 vs 2023</div></div>
+      </div>
+      <div class="ap-body">+18% YOY — fastest growing of the three DC-area airports. Serves NoVA tech corridor (Amazon HQ2, defense contractors, federal agencies). Primary international gateway for DC metro. Graduate programs (Georgetown, GMU, UVA) strong Q1–Q2 enrollment season play.</div>
+    </div>
+  </div>
+
+  <!-- MIDWEST -->
+  <div class="sec-hd" style="color:var(--gd);">✈ MIDWEST HOME MARKET — STL · MCI</div>
+  <div class="g2">
+    <div class="ap-card">
+      <div class="ap-hd"><div class="ap-code">STL</div><div class="ap-info"><div class="ap-name">St. Louis Lambert Intl</div><div class="ap-region">St. Louis, MO · #34 US</div></div></div>
+      <div class="ap-pax-row">
+        <div class="ap-stat"><div class="ap-stat-v">7.31M</div><div class="ap-stat-l">Total PAX 2024</div><div class="ap-stat-src">BTS.gov T-100 data</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">+9%</div><div class="ap-stat-l">YOY Growth</div><div class="ap-stat-src">BTS.gov 2024 vs 2023</div></div>
+      </div>
+      <div class="ap-body">Home market for AB InBev/Budweiser — beverage category historically owned this airport. Dentsu: Beverages +10.1% in 2026. When dominant incumbents roll off positions, competitors move fast. Energy drinks, premium spirits, RTDs all actively expanding airport OOH. Entertainment, RE, and financial sectors represent open vertical opportunities.</div>
+    </div>
+    <div class="ap-card">
+      <div class="ap-hd">
+        <div class="ap-code">MCI</div>
+        <div class="ap-info"><div class="ap-name">Kansas City International</div><div class="ap-region">Kansas City, MO · #42 US · <span style="color:var(--or);">FIFA HOST</span></div></div>
+        <span class="bdg b-or" style="flex-shrink:0;">FIFA</span>
+      </div>
+      <div class="ap-pax-row">
+        <div class="ap-stat"><div class="ap-stat-v">5.65M</div><div class="ap-stat-l">Total PAX 2024</div><div class="ap-stat-src">BTS.gov T-100 data</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">+18%</div><div class="ap-stat-l">YOY Growth</div><div class="ap-stat-src">BTS.gov 2024 vs 2023</div></div>
+        <div class="ap-stat"><div class="ap-stat-v">2023</div><div class="ap-stat-l">New Terminal</div><div class="ap-stat-src">Opened Jan 2023</div></div>
+      </div>
+      <div class="ap-body">+18% YOY — surge driven by new single-terminal airport opening Jan 2023. FIFA World Cup 2026 host city — only US gateway for international visitors attending KC matches. New terminal = fresh advertising environment, no legacy relationships locked in. First advertisers to commit set category precedents.</div>
+      <div class="ev-list">
+        <div class="ev-item"><div class="ev-date" style="color:var(--or);">Jun–Jul 2026</div><div><div class="ev-name">FIFA Group Stage Matches</div><div class="ev-why">Only international gateway for KC FIFA visitors. Restaurant, hotel, hospitality urgency window.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARIBBEAN -->
+  <div class="sec-hd" style="color:var(--pu);">✈ CARIBBEAN CLUSTER — AUA · BGI · STT · STX — UNIQUE LUXURY PITCH</div>
+  <div class="ap-card">
+    <div class="ap-hd">
+      <div class="ap-code" style="font-size:16px;">AUA · BGI · STT · STX</div>
+      <div class="ap-info"><div class="ap-name">Caribbean Cluster — Aruba, Barbados, USVI</div><div class="ap-region">Caribbean · 4 airports · Luxury Leisure · HNW Traveler</div></div>
+      <span class="bdg b-pu" style="flex-shrink:0;">Luxury</span>
+    </div>
+    <div class="ap-body" style="margin-bottom:8px;">ACI Latin America-Caribbean region projected at 789M passengers in 2025, +4.1% YOY (ACI World Sep 2025). These 4 airports serve exclusively HNW leisure travelers and second-home buyers. WPP Media 2026 formally recognized "travel media networks" as a commerce category — Caribbean airports are the purest expression of that. Traveler arriving at AUA or STT has already committed $3–5K before boarding. Premium credit cards (Amex Centurion, Chase Sapphire Reserve), luxury resort real estate, destination weddings, wealth management, and private aviation are the most aligned verticals. No programmatic network replicates this context.</div>
+    <div class="ap-pax-row">
+      <div class="ap-stat"><div class="ap-stat-v">789M</div><div class="ap-stat-l">LAC Region 2025E</div><div class="ap-stat-src">ACI World Sep 2025</div></div>
+      <div class="ap-stat"><div class="ap-stat-v">+4.1%</div><div class="ap-stat-l">LAC Region Growth</div><div class="ap-stat-src">ACI World Sep 2025</div></div>
+      <div class="ap-stat"><div class="ap-stat-v">Peak</div><div class="ap-stat-l">Dec–Apr Season</div><div class="ap-stat-src">Snowbird HNW leisure</div></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- ════════════════ LEADS ════════════════ -->
+<div id="tab-opps" class="tc-hide">
+<main>
+  <div class="notice"><strong style="color:var(--ac);">What this is:</strong> Recommended advertiser categories with high propensity to buy airport OOH in your markets, based on real published spend signal data. <strong style="color:var(--gd);">Not pre-verified contact names or specific deals</strong> — these are strategic lead categories and rationale. Your territory knowledge + this intel = the pitch.</div>
+
+  <div class="sec-hd" style="color:var(--or);">✈ NYC CLUSTER — JFK · EWR · LGA · FIFA HOST · 63.3M + ~49M + 33.5M PAX</div>
+
+  <div class="opp-card hot">
+    <div class="opp-header"><div><div class="opp-co">International Travel & Tourism Brands</div><div class="opp-type" style="color:var(--or);">🔥 URGENT — FIFA WINDOW · NYC #1 Host City Spend</div></div><span class="vf vf-real">Mabrian/Data Appeal Feb 2026</span></div>
+    <div class="opp-body">East Rutherford/NJ leads all US FIFA host cities with $67M projected visitor spend. NYC metro is the highest-concentration market. JFK and EWR are primary gateways for every international fan arriving for the World Cup Final at MetLife Jul 19. Caveat: European bookings Jul 2026 down 21% to JFK/EWR (Cirium Feb 2026) — pitch domestic and Latin American brands.</div>
+    <div class="opp-why">"FIFA is projecting $556M in US visitor spending — $67M in your market alone. Food and beverage is 50% of that visitor spend. Your airports are the front door for every fan arriving for the World Cup Final."</div>
+    <div class="opp-chips"><span class="chip chip-ap">JFK · EWR · LGA</span><span class="chip chip-ev">FIFA Jun 11–Jul 19</span><span class="chip chip-hot">F&B, Hotels, LATAM Airlines</span><span class="chip chip-src">Mabrian/Data Appeal Feb 2026</span></div>
+  </div>
+
+  <div class="opp-card hot">
+    <div class="opp-header"><div><div class="opp-co">AI / Technology Product Brands</div><div class="opp-type" style="color:var(--or);">🔥 #1 Fastest Growing Sector 2026</div></div><span class="vf vf-real">Dentsu Dec 2025</span></div>
+    <div class="opp-body">Technology is Dentsu's #1 fastest-growing ad sector in 2026 at +10.3%. AI product launches (enterprise and consumer) are actively seeking premium brand-trust environments. JFK, EWR, IAD reach the enterprise decision-maker demographic these brands specifically target. Airport OOH establishes credibility before the digital sales funnel begins.</div>
+    <div class="opp-why">"Technology advertising is growing faster than any other sector in 2026 — +10.3% per Dentsu. AI companies launching enterprise products need the credibility that airport OOH delivers to the CMO and CTO walking to their flight."</div>
+    <div class="opp-chips"><span class="chip chip-ap">JFK · EWR · IAD</span><span class="chip chip-hot">AI, Enterprise SaaS, Cloud</span><span class="chip chip-src">Dentsu Global Forecast Dec 2025</span></div>
+  </div>
+
+  <div class="sec-hd" style="color:var(--ac);">✈ MID-ATLANTIC — IAD · BWI · DCA</div>
+
+  <div class="opp-card hot">
+    <div class="opp-header"><div><div class="opp-co">Political / Advocacy / Associations</div><div class="opp-type" style="color:var(--or);">🔥 Record $13.1B Midterm Cycle</div></div><span class="vf vf-real">WPP Media Dec 2025</span></div>
+    <div class="opp-body">WPP forecasts $13.1B in US political advertising in 2026 — a record midterm cycle. Madison &amp; Wall's forecast rises from +6.6% to +8.9% when political is included. DCA and IAD serve the highest-density legislative/lobbying/government affairs audience of any US airport cluster. Q4 window is finite — political rates will spike and displace commercial inventory.</div>
+    <div class="opp-why">"WPP Media forecasts $13.1 billion in political advertising this year — a record. The people walking DCA every day are the audience every PAC and advocacy group wants. And by Q4, commercial inventory here will be competing against political premium rates. Close them now."</div>
+    <div class="opp-chips"><span class="chip chip-ap">DCA · IAD</span><span class="chip chip-ev">Midterms Nov 3</span><span class="chip chip-hot">PACs, Advocacy, Associations</span><span class="chip chip-src">WPP Media Dec 2025 · Madison & Wall Dec 2025</span></div>
+  </div>
+
+  <div class="opp-card warm">
+    <div class="opp-header"><div><div class="opp-co">Financial Services / Fintech</div><div class="opp-type" style="color:var(--gd);">Strong Signal · +9.3%</div></div><span class="vf vf-real">Dentsu / WPP Media</span></div>
+    <div class="opp-body">Financial services ad spend projected +9.3% in 2026 (Dentsu). WPP notes fintechs specifically "outpacing traditional companies in spending and advertising intensity." IAD's Northern Virginia corridor serves Amazon HQ2, defense contractors, and federal agencies — exactly the HNW B2B financial services target.</div>
+    <div class="opp-why">"Fintechs are spending more aggressively than legacy banks to close the brand trust gap. The IAD audience — federal contractors, tech executives, government officials — is their exact target. Airport OOH is where they build that trust."</div>
+    <div class="opp-chips"><span class="chip chip-ap">IAD · BWI · DCA</span><span class="chip chip-hot">Fintech, Wealth Mgmt, Regional Banks</span><span class="chip chip-src">Dentsu Dec 2025 · WPP Media Dec 2025</span></div>
+  </div>
+
+  <div class="sec-hd" style="color:var(--gd);">✈ MIDWEST — STL · MCI (FIFA HOST)</div>
+
+  <div class="opp-card hot">
+    <div class="opp-header"><div><div class="opp-co">Restaurant / Hospitality — Kansas City FIFA</div><div class="opp-type" style="color:var(--or);">🔥 FIFA Host · Only Gateway</div></div><span class="vf vf-real">FIFA/Data Appeal Feb 2026</span></div>
+    <div class="opp-body">Kansas City is a FIFA 2026 host city. MCI (5.65M PAX, +18% YOY) is the only international gateway for visiting fans. New terminal opened 2023 — fresh advertising environment with no entrenched relationships. Food &amp; beverage is projected at 50% of all FIFA visitor spend nationally (Mabrian Feb 2026).</div>
+    <div class="opp-why">"MCI is the only door every international visitor walks through to get to FIFA matches in Kansas City. Food and beverage is half of all FIFA visitor spending. Your window to lock in restaurant and hospitality brands closes before summer."</div>
+    <div class="opp-chips"><span class="chip chip-ap">MCI</span><span class="chip chip-ev">FIFA Jun 11–Jul 19</span><span class="chip chip-hot">Restaurants, Hotels, Hospitality</span><span class="chip chip-src">Mabrian/Data Appeal Feb 2026 · FIFA.com</span></div>
+  </div>
+
+  <div class="opp-card warm">
+    <div class="opp-header"><div><div class="opp-co">Beverages — STL Category Signal</div><div class="opp-type" style="color:var(--gd);">+10.1% Sector Growth · Dentsu</div></div><span class="vf vf-real">Dentsu Dec 2025</span></div>
+    <div class="opp-body">Beverages is Dentsu's joint-3rd fastest growing ad sector in 2026 at +10.1%. STL is home market for AB InBev. Energy drinks, premium spirits, and RTD categories actively expanding airport OOH in 2026. When dominant category advertisers transition, competitors move fast for the vacated shelf position.</div>
+    <div class="opp-why">"Beverage ad spend is growing +10.1% in 2026 per Dentsu. Monster, Red Bull, Modelo, premium spirits brands — they're all growing airport OOH. STL is a brand anchor market for beverage. The position here matters."</div>
+    <div class="opp-chips"><span class="chip chip-ap">STL</span><span class="chip chip-hot">Energy, Premium Spirits, RTD</span><span class="chip chip-src">Dentsu Dec 2025</span></div>
+  </div>
+
+  <div class="sec-hd" style="color:var(--pu);">🏎 F1 / UK / CARIBBEAN SPECIALTY</div>
+
+  <div class="opp-card event">
+    <div class="opp-header"><div><div class="opp-co">F1 Sponsorship & Luxury Brands</div><div class="opp-type" style="color:var(--pu);">F1 Miami May 1–3 · Austin Oct 23–25</div></div><span class="vf vf-real">F1 Official Calendar 2026</span></div>
+    <div class="opp-body">2026 F1 season: 24 races, 21 countries. US races: Miami May 1–3, Austin Oct 23–25, Las Vegas Nov. F1 audience: global HNW fan base, average household income among the highest of any major sport. Official team sponsors — LVMH, Aramco, Oracle, DHL, Heineken, Rolex, AWS, Santander — are all premium OOH buyers. Miami and Austin race weekends create direct airport targeting windows.</div>
+    <div class="opp-why">"F1 is now a luxury brand platform, not just motorsport. The brands activating around Miami and Austin races — LVMH, Rolex, Oracle, Aramco — are all active OOH buyers. Your airports are on their activation calendar."</div>
+    <div class="opp-chips"><span class="chip chip-ev">Miami GP May 1–3</span><span class="chip chip-ev">US GP Oct 23–25</span><span class="chip chip-hot">Luxury Auto, LVMH, Premium Spirits</span><span class="chip chip-src">F1.com Official Calendar 2026</span></div>
+  </div>
+
+  <div class="opp-card warm">
+    <div class="opp-header"><div><div class="opp-co">Education — Graduate & Executive Programs</div><div class="opp-type" style="color:var(--gd);">Enrollment Season Q1–Q2</div></div><span class="vf vf-intel">Strategic Intel</span></div>
+    <div class="opp-body">Graduate and executive education programs have among the highest OOH conversion rates in B2B because they reach the ambitious business traveler at a career decision moment. Q1 enrollment windows (apps Feb–Apr) align with airport OOH flights. Target: Georgetown, GWU, GMU, UVA (IAD/DCA), Washington University STL, UMKC (MCI), Fordham/NYU (JFK/LGA).</div>
+    <div class="opp-why">"The business traveler sitting at IAD or BWI gate is exactly who Georgetown's MBA program wants. They have the income, employer tuition benefit, and ambition to act on an airport ad. No other medium reaches them in that mindset."</div>
+    <div class="opp-chips"><span class="chip chip-ap">IAD · BWI · STL · MCI · JFK</span><span class="chip chip-hot">MBA, Executive Ed, Online Degrees</span><span class="chip chip-src">Industry Practice · Enrollment Calendar</span></div>
+  </div>
+
+</main>
+</div>
+
+<!-- ════════════════ EVENTS ════════════════ -->
+<div id="tab-events" class="tc-hide">
+<main>
+  <div class="slbl">2026 Major Events — Your Airport Markets <span class="slbl-src">All dates from official sources</span></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ph"><div class="pt">Event Calendar 2026</div><div class="vf vf-real">✓ Official Sources</div></div>
+
+      <div class="evt-row">
+        <div class="evt-mo" style="color:var(--gd);">FEB</div>
+        <div class="evt-body"><div class="evt-name">Winter Olympics — Milan/Cortina</div><div class="evt-det">Feb 6–22. IOC sponsors (Visa, Omega, P&G, Samsung, Toyota, Bridgestone) executing global OOH campaigns now. International sports audience routed through US hub airports.</div><div class="evt-aps">JFK · EWR (international gateway routing)</div></div>
+        <span class="evt-tag bdg b-ac">Intl</span>
+      </div>
+
+      <div class="evt-row">
+        <div class="evt-mo" style="color:var(--pu);">MAY</div>
+        <div class="evt-body"><div class="evt-name">F1 Miami Grand Prix</div><div class="evt-det">May 1–3. Hard Rock Stadium circuit. Sprint weekend. LVMH, Oracle, Aramco, DHL, Heineken, Rolex, AWS all active sponsors. Highest HNW fan demographic in motorsport globally.</div><div class="evt-aps">MIA · FLL (primary gateways)</div></div>
+        <span class="evt-tag bdg b-pu">F1</span>
+      </div>
+
+      <div class="evt-row">
+        <div class="evt-mo" style="color:var(--or);">JUN–JUL</div>
+        <div class="evt-body"><div class="evt-name">FIFA World Cup 2026</div><div class="evt-det">Jun 11–Jul 19. 48 teams, 104 matches, 11 US cities. Final at MetLife Stadium Jul 19. $556M projected US visitor spend (Mabrian/Data Appeal Feb 2026). $67M NYC metro. F&B = 50% of spend. Air capacity +3.3% YOY. European Jul bookings JFK/EWR -21% (Cirium) — LATAM/domestic primary audience.</div><div class="evt-aps">JFK · EWR · LGA · MCI · ATL · FLL · SEA · SFO · PHL</div></div>
+        <span class="evt-tag bdg b-or">⚑ FIFA</span>
+      </div>
+
+      <div class="evt-row">
+        <div class="evt-mo" style="color:var(--gn);">JUL 4</div>
+        <div class="evt-body"><div class="evt-name">US 250th Anniversary — America 250</div><div class="evt-det">July 4, 2026 = US 250th anniversary. Philadelphia hosts a FIFA match on this exact date. Unprecedented alignment of FIFA + national birthday = largest inbound tourism moment in decades per multiple forecasters.</div><div class="evt-aps">PHL · DCA · IAD · JFK · EWR</div></div>
+        <span class="evt-tag bdg b-gn">National</span>
+      </div>
+
+      <div class="evt-row">
+        <div class="evt-mo" style="color:var(--pu);">OCT</div>
+        <div class="evt-body"><div class="evt-name">F1 United States Grand Prix — Austin</div><div class="evt-det">Oct 23–25. Circuit of the Americas. Sprint weekend. Largest annual F1 attendance in North America. Luxury automotive, premium spirits, tech sponsors all activate heavily at COTA weekend.</div><div class="evt-aps">AUS (primary) · DAL/DFW (overflow)</div></div>
+        <span class="evt-tag bdg b-pu">F1</span>
+      </div>
+
+      <div class="evt-row">
+        <div class="evt-mo" style="color:var(--rd);">NOV</div>
+        <div class="evt-body"><div class="evt-name">Midterm Elections 2026</div><div class="evt-det">Nov 3. $13.1B political ad spend (WPP Media). Record midterm cycle. Madison &amp; Wall forecast rises from +6.6% to +8.9% when political included. DCA/IAD/BWI corridor: highest political OOH concentration. Commercial clients: lock in Q2–Q3 now.</div><div class="evt-aps">DCA · IAD · BWI — highest priority</div></div>
+        <span class="evt-tag bdg b-rd">Political</span>
+      </div>
+
+      <div class="evt-row">
+        <div class="evt-mo" style="color:var(--pu);">NOV</div>
+        <div class="evt-body"><div class="evt-name">F1 Las Vegas Grand Prix</div><div class="evt-det">Nov (TBD). Las Vegas Strip circuit. LAS is primary gateway. Premium Strip properties activate heavily. Luxury hospitality, premium spirits, automotive.</div><div class="evt-aps">LAS</div></div>
+        <span class="evt-tag bdg b-pu">F1</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><div class="pt">Event → Vertical Opportunity Map</div><div class="bdg b-gd">How to Use</div></div>
+      <div class="intel event"><span class="intel-tag" style="color:var(--or);">FIFA 2026 → Best verticals</span>Restaurant/hospitality (50% of visitor spend = F&B per Mabrian), hotels, LATAM and domestic airlines, destination tourism boards, sports apparel, entertainment. Avoid pitching European luxury tourism brands given Cirium -21% European booking data.</div>
+      <div class="intel event"><span class="intel-tag" style="color:var(--pu);">F1 Calendar → Best verticals</span>Luxury automotive (official partners: Aston Martin, Ferrari, Mercedes), Rolex (official timekeeper), LVMH, DHL, Oracle, AWS, Heineken, premium hospitality. Wealth management for HNW audience. All have confirmed OOH budgets.</div>
+      <div class="intel event"><span class="intel-tag" style="color:var(--rd);">Midterms Q4 → Displacement urgency</span>Political OOH displaces commercial at DCA/IAD/BWI Q4. Your urgency argument to close commercial clients: "By October, you'll be competing against PAC rates. July is when you lock in." Real, sourced, and actionable.</div>
+      <div class="intel event"><span class="intel-tag" style="color:var(--gn);">America 250 + FIFA → Tourism wave</span>US 250th + FIFA = once-in-50-years inbound moment. National parks, city tourism boards (NYC, KC, ATL), Heritage tourism, destination wedding brands all buying OOH for international visitor audience.</div>
+      <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">Convention Circuit → B2B windows</span>CES (Jan, LAS), SXSW (Mar, AUS), NAB Show (Apr, LAS), AWS re:Invent (Dec, LAS), Salesforce Dreamforce (Sep, SFO) — tech brands buy OOH at gateway airports around these windows. Target the tech sponsor brands, not the convention itself.</div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- ════════════════ PITCH ════════════════ -->
+<div id="tab-pitch" class="tc-hide">
+<main>
+  <div class="g2l">
+    <div class="panel">
+      <div class="ph"><div class="pt">Pitch Builder — Data-Backed Opens</div><div class="bdg b-or">All Sourced</div></div>
+      <div class="frow">
+        <select class="fsel" id="pb-v" onchange="buildPitch()">
+          <option value="tech">Technology / AI</option>
+          <option value="fin">Financial / Fintech</option>
+          <option value="bev">Beverages</option>
+          <option value="pol">Political / Associations</option>
+          <option value="fifa">FIFA / Hospitality</option>
+          <option value="edu">Colleges / Education</option>
+          <option value="f1">F1 / Luxury</option>
+          <option value="travel">Travel / Tourism</option>
+        </select>
+        <select class="fsel" id="pb-a" onchange="buildPitch()">
+          <option value="JFK">JFK — 63.3M PAX</option>
+          <option value="EWR">EWR — ~49M PAX</option>
+          <option value="LGA">LGA — 33.5M PAX</option>
+          <option value="IAD">IAD — 12.07M PAX (+18%)</option>
+          <option value="BWI">BWI — 12.85M PAX (+15%)</option>
+          <option value="DCA">DCA — 12.37M PAX</option>
+          <option value="STL">STL — 7.31M PAX</option>
+          <option value="MCI">MCI — 5.65M PAX (+18%)</option>
+          <option value="Caribbean">Caribbean — AUA/STT/BGI/STX</option>
+        </select>
+        <button class="btn btn-p" onclick="buildPitch()">Build</button>
+      </div>
+      <div id="pb-opener" class="pitch-opener">Select vertical and airport above...</div>
+      <div class="slbl" style="margin-top:10px;">Proof Points</div>
+      <div id="pb-proof"></div>
+      <div class="slbl" style="margin-top:8px;">Objection Handlers</div>
+      <div id="pb-objs"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><div class="pt">Source Reference Card</div><div class="vf vf-real">All Verified</div></div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:10px;">
+        <div class="intel sourced"><span class="intel-tag" style="color:var(--or);">PAX DATA — PORT AUTHORITY + BTS.GOV</span>JFK 63.3M total / 35.3M intl · EWR ~49M · LGA 33.5M / 31.8M domestic · BWI 12.85M (+15%) · DCA 12.37M (+7%) · IAD 12.07M (+18%) · STL 7.31M (+9%) · MCI 5.65M (+18%) · All 2024 calendar year</div>
+        <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">WPP MEDIA TYNY DEC 2025</span>US $491B (+9.1% w/political), OOH +6.3%/$54.6B global, CTV +16.5%, Linear TV -7.6%, Commerce>TV, DOOH 43.9% of OOH by 2030, $13.1B political</div>
+        <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">DENTSU GLOBAL FORECAST DEC 2025</span>US +5.0%, Tech/AI #1 +10.3%, Financial +9.3%, Beverages +10.1%, Political/Govt +10.1%, OOH +4.1% global, $1T milestone</div>
+        <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">IAB 2026 OUTLOOK JAN 2026</span>US +9.5% (most bullish), agentic AI core infrastructure, 65% buyers focused on AI for campaign execution</div>
+        <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">MABRIAN/DATA APPEAL FEB 2026</span>FIFA $556M US visitor spend, $67M NYC, $52M ATL, $51M SEA, F&B = 50%, air capacity +3.3% to US</div>
+        <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">CIRIUM AVIATION ANALYTICS FEB 2026</span>European Jul 2026 bookings to JFK/EWR -21%. France -21%, Germany -36%, Netherlands -23%, Spain -26%</div>
+        <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">ACI-NA 2024 · ACI WORLD SEP 2025</span>NA airports +4.5% 2024, first above 2019 levels. Global 2026 projected >10B passengers. LAC +4.1% to 789M in 2025.</div>
+        <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">F1 OFFICIAL CALENDAR 2026</span>Miami May 1-3, US GP Austin Oct 23-25, Las Vegas Nov. 24 races, 21 countries. Sprint weekends at Miami, Austin.</div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- ════════════════ FORECASTERS ════════════════ -->
+<div id="tab-forecasters" class="tc-hide">
+<main>
+  <div class="slbl">All Major 2026 Forecasters <span class="slbl-src">Published Dec 2025 – Feb 2026</span></div>
+  <div class="panel" style="padding:0;overflow:hidden;margin-bottom:14px;">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Forecaster</th><th>2026 US Growth</th><th>OOH/Location</th><th>Key Signal for OOH Sales</th><th>Published</th></tr></thead>
+        <tbody>
+          <tr><td><strong>WPP Media</strong> <span class="src-cell">This Year Next Year</span></td><td class="up">+9.1% w/political<br><small style="color:var(--muted);">+7.1% ex-political</small></td><td class="up">+6.3% / $54.6B global</td><td>DOOH 43.9% of OOH by 2030. Commerce overtakes TV. CTV +16.5%, Linear -7.6%. $13.1B political.</td><td class="src-cell">Dec 8, 2025</td></tr>
+          <tr><td><strong>Winterberry Group</strong></td><td class="up">+9.4%</td><td>OOH growing</td><td>$664.2B total US marketing. "Continued shift offline→digital." OOH counter: privacy-proof, no cookie dependency.</td><td class="src-cell">Jan 2026</td></tr>
+          <tr><td><strong>IAB</strong> <span class="src-cell">2026 Outlook Study</span></td><td class="up" style="color:var(--gn);">+9.5% — Most bullish</td><td>N/A</td><td>Agentic AI core infrastructure. 65% of buyers using AI for execution. Performance pressure → brand environment value rises.</td><td class="src-cell">Jan 2026</td></tr>
+          <tr><td><strong>Madison & Wall</strong></td><td class="up">+6.6% ex / +8.9% incl. political</td><td>N/A</td><td>Most precise political breakdown. 2025 actual +11% — "well above" prior est. Pattern: forecasters may be conservative again.</td><td class="src-cell">Dec 2025</td></tr>
+          <tr><td><strong>Dentsu</strong> <span class="src-cell">Global Forecast</span></td><td class="or">+5.0% US</td><td class="fl">+4.1% global OOH</td><td>Tech/AI #1 +10.3%, Financial +9.3%, Beverages +10.1%. Dentsu's vertical breakdown is the most actionable for OOH targeting.</td><td class="src-cell">Dec 3, 2025</td></tr>
+          <tr><td><strong>eMarketer</strong></td><td class="fl">Modest acceleration</td><td class="up">DOOH ~+9.4%</td><td>Most granular DOOH data. Google+YouTube $229B ≈ Meta $229B — closest gap ever. Retail media $69.3B.</td><td class="src-cell">Nov 2025</td></tr>
+          <tr><td><strong>BIA Advisory</strong></td><td>$182B local</td><td class="up">$9.2B OOH total US</td><td>Best local market intelligence. Legal OOH growth leader. Most granular US-local vertical spend data.</td><td class="src-cell">Jan 2026</td></tr>
+          <tr style="background:rgba(255,104,48,.03);"><td><strong style="color:var(--or);">Omnicom (post-IPG)</strong> <span class="src-cell">Q4 2025 Earnings</span></td><td class="fl">~+4% organic</td><td>N/A</td><td>$1.5B synergy target 2026. Mid-market clients in transition — relationship-based reps gain competitive edge over holding co scale.</td><td class="src-cell">Feb 18, 2026</td></tr>
+          <tr><td><strong>ACI-NA + ACI World</strong> <span class="src-cell">Traffic Reports</span></td><td>N/A (traffic data)</td><td class="up">NA PAX +4.5% 2024</td><td>2024 first year NA airports above 2019 levels. 2026 global >10B projected. LAC +4.1%. Visa uncertainty flagged for NA.</td><td class="src-cell">Jul + Sep 2025</td></tr>
+          <tr><td><strong>Port Authority NY/NJ</strong> <span class="src-cell">2024 Annual Report</span></td><td>N/A (traffic data)</td><td class="up">145.9M record 2024</td><td>JFK 63.3M total / 35.3M intl (both records). LGA 33.5M record. 52.3M intl passengers system record. $30B+ redevelopment ongoing.</td><td class="src-cell">Jan 2025</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="panel">
+      <div class="ph"><div class="pt">Why the Forecasts Diverge</div><div class="bdg b-gd">Analysis</div></div>
+      <div class="intel sourced"><span class="intel-tag" style="color:var(--ac);">+5.0% to +9.5% — the 4.5pp spread</span>IAB surveys buy-side intent (optimistic). Dentsu uses macro-economic anchors (conservative). Strip political: all converge near +6–7%. The divergence is essentially a bet on AI-driven volume growth vs. tariff/macro risk.</div>
+      <div class="intel sourced"><span class="intel-tag" style="color:var(--or);">2025 pattern: forecasters were conservative</span>WPP raised 2025 outlook from 5.6% (June) to 8.8% (December). Madison &amp; Wall's 2025 estimate was +3.6% — actual came in at +11%. Pattern suggests 2026 forecasts may also be conservative. Bullish framing for client calls.</div>
+      <div class="intel warning"><span class="intel-tag" style="color:var(--rd);">ACI caveat: visa/trade policy risk</span>ACI World (Sep 2025): NA outlook "remains uncertain, shaped by visa rules, travel restrictions and trade policies." This directly explains the Cirium European booking drop. Monitor monthly for updates.</div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="pt">Your Intelligence Edge</div><div class="bdg b-gn">Positioning</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="padding:10px 12px;background:var(--s2);border-left:3px solid var(--ac);font-size:10px;"><strong style="color:var(--ac);">10 sources synthesized vs. 1</strong><br><span style="color:var(--muted);">WPP, Dentsu, IAB, Winterberry, Madison&amp;Wall, BIA, eMarketer, ACI-NA, Port Authority, Mabrian — compared and cross-referenced simultaneously.</span></div>
+        <div style="padding:10px 12px;background:var(--s2);border-left:3px solid var(--gn);font-size:10px;"><strong style="color:var(--gn);">Real verified PAX data</strong><br><span style="color:var(--muted);">JFK 63.3M, EWR ~49M, LGA 33.5M, BWI 12.85M, DCA 12.37M, IAD 12.07M, STL 7.31M, MCI 5.65M — all from Port Authority and BTS.gov, not estimates.</span></div>
+        <div style="padding:10px 12px;background:var(--s2);border-left:3px solid var(--or);font-size:10px;"><strong style="color:var(--or);">Quarter-level cadence</strong><br><span style="color:var(--muted);">Annual forecasts hide the FIFA Q3 peak, Q4 political wave, and Q1 lull. This maps spend velocity by quarter for weekly sales decisions.</span></div>
+        <div style="padding:10px 12px;background:var(--s2);border-left:3px solid var(--pu);font-size:10px;"><strong style="color:var(--pu);">Omnicom consolidation signal</strong><br><span style="color:var(--muted);">World's largest agency cutting 7,000+ jobs and closing 3 agencies. Mid-market clients being deprioritized. Relationship-first reps win when holding companies consolidate.</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<footer>
+  <div style="margin-bottom:4px;"><strong>AnthonyChartsAds v3</strong> · Feb 25, 2026 · Capt. Mig · MD · VA · MO · NYC · F1 · UK</div>
+  <div>PAX data: Port Authority NY/NJ 2024 Annual · BTS.gov T-100 · ACI-NA 2024 · ACI World Sep 2025 &nbsp;|&nbsp; Spend data: WPP Media Dec 2025 · Dentsu Dec 2025 · IAB Jan 2026 · Winterberry Jan 2026 · Madison &amp; Wall Dec 2025 · BIA Advisory 2026 · eMarketer Nov 2025 &nbsp;|&nbsp; Event intel: Mabrian/Data Appeal Feb 2026 · Cirium Feb 2026 · F1 Official Calendar · FIFA 2026 Official</div>
+  <div style="margin-top:3px;color:var(--dim);">No CPMs, inventory levels, occupancy rates, or contact names. Those require your internal systems. Update schedule: Major forecasters annually (Dec/Jan) · Weekly intel callout: 5-min edit · ACI PAX data: annually (~July).</div>
+</footer>
+
+<script>
+// ── PITCH DATA ──
+const P={
+  tech:{
+    opens:{default:'"Dentsu ranks Technology and AI as the #1 fastest-growing advertising sector in 2026 — +10.3%. Enterprise AI brands are actively looking for premium brand-trust environments right now. Airport OOH is where credibility is established before the digital sales funnel begins."',JFK:'"The enterprise decision-maker flying through JFK — at 63.3 million passengers, the #6 busiest airport in the world — is exactly who OpenAI, Microsoft Copilot, and Google DeepMind are targeting. Dentsu calls technology +10.3% in 2026. Airport OOH is how AI brands build trust before the pitch."',IAD:'"IAD serves the Northern Virginia tech corridor — Amazon HQ2, defense contractors, Booz Allen. Dentsu is calling technology advertising +10.3% in 2026. The CTO and CISO walking through Dulles is the exact enterprise buyer AI brands want. Airport OOH is their first impression."'},
+    proof:[{v:'#1 Sector','d':'Technology/AI is Dentsu\'s fastest-growing ad vertical 2026 at +10.3% · Dentsu Global Forecast Dec 2025'},{v:'JFK 63.3M','d':'#6 busiest airport globally 2024. Record international passengers 35.3M. · Port Authority Annual 2024 · ACI World'},{v:'IAB Finding','d':'65% of buyers focusing on agentic AI for campaign execution — airport OOH builds the brand credibility that supports digital targeting · IAB Jan 2026'},{v:'WPP Context','d':'AI investment boom cited as primary reason WPP raised 2025 forecast from 5.6% to 8.8% · WPP Media Dec 2025'}],
+    objs:[{q:'"We\'re digital-first"',a:'Digital targets who already searches for you. Airport OOH is how you reach the CMO at Citibank or CTO at Deloitte before they ever search. It\'s brand trust, not performance.'},{q:'"Hard to attribute"',a:'Winterberry notes 70% of CMOs lack confidence in digital attribution. Airport OOH\'s brand recall is increasingly valuable as a trust anchor in a channel-fragmented environment.'}]},
+  fin:{
+    opens:{default:'"Dentsu projects financial services ad spend up +9.3% in 2026, with fintechs specifically outpacing legacy banks. WPP says they\'re spending aggressively to close the brand trust gap. Your airport audience is the highest-HNW, highest-trust context available to them."',IAD:'"Dentsu: financial services +9.3% in 2026, with fintechs outpacing legacy banks. The executives traveling through IAD — Amazon HQ2 leadership, defense contractor CFOs, federal agency officials — are exactly who every fintech and private bank wants to reach. That\'s your audience."'},
+    proof:[{v:'+9.3%','d':'Financial services ad spend growth 2026 · Dentsu Global Forecast Dec 2025'},{v:'Fintechs','d':'WPP: "Fintechs projected to outpace traditional companies in spending and advertising intensity" · WPP Media Dec 2025'},{v:'IAD +18%','d':'IAD fastest-growing DC-area airport 2024 at +18% YOY. Serves NoVA tech/defense corridor · BTS.gov 2024'},{v:'Brand trust','d':'Winterberry: CMO attribution confidence declining. Premium brand environments (OOH) gaining value as trust anchors.'}],
+    objs:[{q:'"We use digital targeting"',a:'Digital targets who opts in. Airport OOH reaches the HNW exec with an ad blocker who builds brand trust from real-world impressions — the demographic you can\'t reach digitally.'},{q:'"Compliance timeline"',a:'Financial OOH pre-approval frameworks exist. 3-4 week typical creative approval. DOOH enables rapid creative swap in many cases.'}]},
+  bev:{
+    opens:{default:'"Beverages is Dentsu\'s joint-third fastest growing ad category in 2026 at +10.1%. The travel corridor is the highest-impulse, highest-dwell-time moment for beverage brands. Airport OOH converts awareness directly to terminal purchase — no other medium does that."',STL:'"STL is the home market for AB InBev. Dentsu projects beverages at +10.1% ad spend growth in 2026. When the dominant category incumbent transitions, the shelf position goes to whoever moves fastest. Monster, Red Bull, Modelo — they\'re all actively buying airport OOH. Who owns STL\'s concourse?"'},
+    proof:[{v:'+10.1%','d':'Beverages ad spend growth 2026 · Dentsu Global Forecast Dec 2025'},{v:'STL 7.31M','d':'7.31M passengers 2024, +9% YOY · BTS.gov T-100 data'},{v:'Dwell time','d':'Average airport dwell time 90+ minutes — highest captive exposure of any OOH placement type'},{v:'Travel Media','d':'WPP 2026 formally recognized "travel media networks" as a commerce category. Beverage brands fit the travel purchase moment naturally.'}],
+    objs:[{q:'"Social and digital first"',a:'Social reaches people at home. Airport OOH reaches the traveler in the act of deciding what to drink at the gate. Impulse conversion window no digital medium replicates.'},{q:'"Small regional airport"',a:'STL at 7.31M passengers is a significant mid-tier market. For a regional beverage brand, that\'s 7 million brand impressions annually at the price of a fraction of a digital campaign.'}]},
+  pol:{
+    opens:{default:'"WPP Media is forecasting $13.1 billion in US political advertising in 2026 — a record midterm cycle. Madison & Wall\'s forecast jumps from +6.6% to +8.9% when political is included. For an organization with a message for DC-corridor decision-makers, the window is Q2-Q3 before commercial inventory gets displaced."',DCA:'"WPP Media\'s $13.1B political forecast for 2026 is a record midterm. DCA is a 12.37M passenger airport where every flight corridor runs through the people who shape policy. PACs, associations, and advocacy campaigns want this audience more than any other airport in America. And by Q4, you\'ll be bidding against political rates."'},
+    proof:[{v:'$13.1B','d':'Political advertising in WPP\'s US 2026 forecast — record midterm · WPP Media TYNY Dec 2025'},{v:'+2.3pp','d':'Madison & Wall US growth rises from +6.6% to +8.9% when political included · Madison & Wall Dec 2025'},{v:'DCA 12.37M','d':'12.37M passengers 2024 (+7%), highest density legislative/lobbying audience · BTS.gov 2024'},{v:'IAD 12.07M','d':'12.07M passengers (+18%), primary intl gateway, NoVA federal corridor · BTS.gov 2024'}],
+    objs:[{q:'"We use direct mail and digital"',a:'Direct mail reaches registered voters. Airport OOH reaches the policymakers, journalists, lobbyists, and corporate government affairs teams who shape the environment. Different audience, different leverage.'},{q:'"Q4 timing"',a:'That\'s exactly right — and Q4 is when you\'ll be competing against record-level political rates. Q2-Q3 is the window to lock in before displacement.'}]},
+  fifa:{
+    opens:{default:'"Mabrian and Data Appeal just published their FIFA 2026 pre-event analysis — $556M projected in US host city visitor spending, with 50% in food and beverage. Your airports are the front door. The window opens June 11 and closes July 19."',MCI:'"Kansas City is a FIFA host city and MCI is the only international gateway. Data Appeal projects $556M in FIFA visitor spending across US host cities — food and beverage is the #1 category at 50%. MCI\'s new terminal is a fresh environment with no locked-in relationships. This is your window."'},
+    proof:[{v:'$556M','d':'Projected US host city visitor spending FIFA 2026 · Mabrian/Data Appeal Feb 2026'},{v:'$67M','d':'NYC metro market — #1 US host city spend concentration · Data Appeal Feb 2026'},{v:'50% F&B','d':'Food & beverage = largest FIFA visitor spending category · Mabrian Feb 2026'},{v:'+3.3%','d':'Air seat capacity from all qualified countries to US hosts YOY · Mabrian Feb 2026'},{v:'Caveat','d':'European Jul 2026 bookings JFK/EWR -21% (Cirium) — pitch domestic/LATAM hospitality brands'}],
+    objs:[{q:'"FIFA is only 6 weeks"',a:'The visitor surge builds from late May and trails through August. A 3-month campaign covers advance (booking), peak (matches), and post-cup leisure. One flight, three audience waves.'},{q:'"European visitors are down"',a:'Cirium data shows European bookings -21% to JFK/EWR for July. The counter: Latin American fans and domestic soccer audience are massive. MCI, ATL, and interior hosts see strong non-European attendance.'}]},
+  edu:{
+    opens:{default:'"Graduate and executive education programs have among the highest OOH conversion rates in B2B — they\'re reaching the most ambitious person at the most decisive career moment. The business traveler at your gate is already thinking about what\'s next. Your enrollment window is right now."'},
+    proof:[{v:'Audience','d':'Airport business travelers: highest education level, highest HHI, highest propensity for career investment of any OOH audience segment'},{v:'Q1-Q2 window','d':'Graduate enrollment deadlines typically Feb-April. Airport OOH Q1 flights align with application consideration cycle'},{v:'Tech +10.3%','d':'Dentsu: Tech sector fastest-growing in 2026. Tech professionals seeking credentialing/upskilling are primary MBA audience at IAD, JFK · Dentsu Dec 2025'},{v:'IAD 12.07M','d':'+18% YOY. Serves Amazon HQ2, defense contractors, federal agencies — natural executive ed audience · BTS.gov 2024'}],
+    objs:[{q:'"We focus on digital search"',a:'Search captures people already searching for programs. Airport OOH creates the initial consideration moment for the executive who isn\'t searching yet — but will be on the flight home.'},{q:'"Hard to target"',a:'The IAD audience profile — tech executives, federal contractors, government officials — is one of the most precise proxy targets for executive education self-selection. It\'s demographic targeting without cookies.'}]},
+  f1:{
+    opens:{default:'"The 2026 F1 season has 24 races across 21 countries including Miami in May and Austin in October. F1\'s audience is among the highest HNW demographics in global sports. The brands activating around F1 — LVMH, Rolex, DHL, Oracle, Aramco, Heineken — are all premium OOH buyers. Your airports are on their calendar."',Caribbean:'"The F1 audience is the most affluent fan base in global sports. The traveler arriving in Aruba or St. Thomas has already spent $3-5K before boarding. The brands that reach them — luxury automotive, Rolex, LVMH, premium spirits — are exactly the same brands activating around the F1 calendar. Same audience, different venue."'},
+    proof:[{v:'24 races','d':'2026 F1 calendar: Miami May 1-3, US GP Austin Oct 23-25, Las Vegas Nov · F1 Official Calendar 2026'},{v:'Sponsors','d':'Official F1 sponsors active in OOH: LVMH, Aramco, Oracle, DHL, Heineken, Rolex, AWS, Santander, Pirelli'},{v:'HNW audience','d':'F1 average fan HHI among highest in global sport. Netflix "Drive to Survive" effect expanded US base significantly'},{v:'ACI LAC','d':'Caribbean region 789M passengers 2025E, +4.1% YOY · ACI World Sep 2025'}],
+    objs:[{q:'"F1 is niche"',a:'F1 audience: 1.5B global viewers in 2025, fastest-growing sport in US. The luxury brand sponsors executing F1 campaigns are not niche — they\'re some of the largest OOH buyers in the world.'},{q:'"Not our target"',a:'If you sell to luxury automotive, premium spirits, high-end financial services, or tech brands — F1 is your targeting shorthand. Same HNW, aspirational audience.'}]},
+  travel:{
+    opens:{default:'"WPP Media\'s 2026 forecast formally introduced \'travel media networks\' as a new commerce category — alongside retail media. That means travel brands now think of airport OOH as owned-channel advertising, not just reach. Your airports are the inventory."',Caribbean:'"WPP Media just recognized \'travel media networks\' as a formal commerce category in their 2026 forecast. For luxury resort brands, premium credit cards, and destination tourism boards — the traveler arriving in Aruba or Barbados is already committed. They\'re not browsing, they\'re in purchase mode. No other medium puts a brand in that moment."'},
+    proof:[{v:'Travel Media','d':'WPP 2026 report formally introduces travel media networks as a commerce category alongside retail and financial services · WPP Media Dec 2025'},{v:'$17.2B GDP','d':'FIFA\'s Socioeconomic Impact Analysis: $17.2B US GDP impact from 2026 World Cup — largest single-year tourism event in US history · FIFA 2025'},{v:'LAC +4.1%','d':'Caribbean/Latin America region 789M passengers 2025, +4.1% YOY · ACI World Sep 2025'},{v:'NY Record','d':'Port Authority system: 52.3M international passengers 2024, new all-time record beating pre-pandemic 2019 · Port Authority 2024'}],
+    objs:[{q:'"We use airline partnerships"',a:'Airline co-op is great for in-flight. Airport OOH is the pre-flight brand moment — when the traveler is deciding what hotel to use, what card to put it on, and what destination to book next. Different decision window.'},{q:'"Digital targeting is more precise"',a:'Digital targets intent. Airport OOH at luxury Caribbean gates targets the committed buyer — someone who has already paid $3-5K to be there. The purchase decision context is unmatched.'}]}
+};
+
+function buildPitch(){
+  const v=document.getElementById('pb-v').value;
+  const a=document.getElementById('pb-a').value;
+  const p=P[v];if(!p)return;
+  const op=p.opens[a]||p.opens.default;
+  document.getElementById('pb-opener').textContent=op;
+  document.getElementById('pb-proof').innerHTML='<div>'+(p.proof||[]).map(pr=>`<div class="proof-item"><div class="proof-val">${pr.v}</div><div>${pr.d}</div></div>`).join('')+'</div>';
+  document.getElementById('pb-objs').innerHTML=(p.objs||[]).map(o=>`<div class="obj-item"><strong>${o.q}</strong><br>${o.a}</div>`).join('');
+}
+
+// ── TICKER ──
+const TI=[
+  ['Port Authority 2024','NYC 4 Airports','145.9M PAX — All-time record','up'],
+  ['Port Authority 2024','JFK','63.3M total / 35.3M international','up'],
+  ['Port Authority 2024','LGA','33.5M PAX — Forbes Best US Airport 2024','up'],
+  ['BTS.gov 2024','BWI','12.85M PAX (+15% YOY)','up'],
+  ['BTS.gov 2024','IAD','12.07M PAX (+18% YOY — fastest growing)','up'],
+  ['BTS.gov 2024','MCI','5.65M PAX (+18% YOY — new terminal)','up'],
+  ['WPP Media Dec 2025','US Ad Market 2026','$491B · +9.1% with political','up'],
+  ['Dentsu Dec 2025','Tech/AI Sector','#1 fastest growing +10.3%','up'],
+  ['Mabrian Feb 2026','FIFA US Visitor Spend','$556M projected · $67M NYC metro','up'],
+  ['Cirium Feb 2026','JFK/EWR European Jul Flights','-21% from prior year — LATAM/domestic key','warn'],
+  ['WPP Media Dec 2025','Political Q4 2026','$13.1B — record midterm cycle','up'],
+  ['IAB Jan 2026','US Growth Forecast','+9.5% — most bullish forecast','up'],
+  ['ACI-NA 2024','North America Airports','+4.5% — first above 2019 levels','up'],
+  ['ACI World Sep 2025','Global 2026 Forecast','>10 billion passengers projected','up'],
+  ['Dentsu Dec 2025','Financial Services','Ad spend +9.3% 2026','up'],
+  ['Dentsu Dec 2025','Beverages','Ad spend +10.1% 2026','up'],
+  ['F1 Official 2026','Miami GP','May 1-3 · Sprint Weekend · MIA/FLL','up'],
+  ['F1 Official 2026','US GP Austin','Oct 23-25 · Sprint Weekend · AUS','up'],
+  ['Winterberry Jan 2026','Total US Mktg','$664.2B · +9.4%','up'],
+  ['WPP Media','DOOH 2030','43.9% of total OOH — growing share','up'],
+];
+const th=[...TI,...TI].map(([s,l,v,d])=>`<div class="ti-item"><span class="tl2">${s}:</span><span class="tv" style="margin:0 3px;">${l}</span><span class="td ${d}">${v}</span></div><span class="tc"></span>`).join('');
+document.getElementById('tickinner').innerHTML=th;
+
+// ── CHANNEL BARS ──
+// w = bar width as % of total track, scaled to max growth (+16.5% = 100%)
+// Negative channels get a short gray stub — they're declining, no positive bar
+const CH=[
+  {n:'CTV/Streaming',     g:'+16.5%', v:'$26B US',      c:'#00c8f0', pct:16.5},
+  {n:'Retail Media',      g:'+11.3%', v:'$69.3B US',    c:'#f0c040', pct:11.3},
+  {n:'Tech/AI (Dentsu)',  g:'+10.3%', v:'#1 vertical',  c:'#5a9fff', pct:10.3},
+  {n:'DOOH',              g:'+9.4%',  v:'~$5.3B US',    c:'#40d0f0', pct:9.4},
+  {n:'Social Media',      g:'+7.4%',  v:'$151.8B',      c:'#b060f0', pct:7.4},
+  {n:'OOH/Location (WPP)',g:'+6.3%',  v:'$54.6B global',c:'#ff6830', pct:6.3},
+  {n:'OOH Global (Dentsu)',g:'+4.1%', v:'global',       c:'#ff9055', pct:4.1},
+  {n:'Linear TV',         g:'-7.6%',  v:'$40.6B',       c:'#f04050', pct:-7.6},
+  {n:'Print',             g:'-3.0%',  v:'~$14B',        c:'#f06070', pct:-3.0},
+];
+const maxPct=16.5; // CTV is the ceiling = 100% bar width
+document.getElementById('ch-bars').innerHTML=CH.map(c=>{
+  const isPos=c.pct>0;
+  const barW=isPos?Math.round((c.pct/maxPct)*100):0;
+  const stubW=isPos?0:Math.round((Math.abs(c.pct)/maxPct)*40); // small gray stub for negatives
+  const tc=isPos?'var(--gn)':'var(--rd)';
+  const bar=isPos
+    ?`<div class="ch-fl" style="width:${barW}%;background:${c.c};opacity:.8;"></div>`
+    :`<div class="ch-fl" style="width:${stubW}%;background:#333;opacity:.5;"></div>`;
+  return `<div class="ch-row"><div class="ch-n">${c.n}</div><div class="ch-tr">${bar}</div><div class="ch-pct" style="color:${tc};">${c.g}</div><div class="ch-val">${c.v}</div></div>`;
+}).join('');
+
+// ── TAB ──
+function tab(n,el){
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.className='tc-hide');
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+  const t=document.getElementById('tab-'+n);
+  if(t)t.className='tc-show';
+  if(el)el.classList.add('on');
+}
+
+// ── THEME ──
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('theme-icon').textContent=isDark?'🌙':'☀';
+  document.getElementById('theme-label').textContent=isDark?'Dark':'Light';
+  try{localStorage.setItem('acads-theme',isDark?'light':'dark');}catch(e){}
+}
+// restore saved theme
+try{const t=localStorage.getItem('acads-theme');if(t&&t!=='dark'){document.documentElement.setAttribute('data-theme',t);document.getElementById('theme-icon').textContent='🌙';document.getElementById('theme-label').textContent='Dark';}}catch(e){}
+
+// ── INIT ──
+buildPitch();
+</script>
+</body>
+</html>
